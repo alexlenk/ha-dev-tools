@@ -20,7 +20,6 @@
   "issue_tracker": "https://github.com/alexlenk/ha-dev-tools/issues",
   "requirements": [
     "aiofiles>=23.0.0",
-    "Pillow>=10.0.0",
     "ruamel.yaml>=0.18.0"
   ],
   "single_config_entry": true,
