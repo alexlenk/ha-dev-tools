@@ -37,6 +37,7 @@ from homeassistant.util.json import JsonObjectType, JsonValueType
 from . import (
     access_control,
     audit_manager,
+    camera_image,
     config_snapshot,
     config_tools,
     customize_write,
@@ -6419,6 +6420,69 @@ class DeleteEsphomeConfigTool(WriteGatedTool):
         )
 
 
+class GetCameraImageTool(GatedTool):
+    """A camera's or image entity's current picture - see camera_image.py
+    (issue #200)."""
+
+    name = "get_camera_image"
+    description = (
+        "Get the current picture of a camera.* or image.* entity, downscaled "
+        "to a JPEG (longest side 1280 px, about 300 KB at most), with the "
+        "entity's name, integration, state and when the picture was taken "
+        "(taken_at, age_seconds) where the integration says - cloud cameras "
+        "such as Blink keep a cached thumbnail that can be hours old. MCP "
+        "here returns text only, so the picture comes as image.url: a signed "
+        "link, valid for 5 minutes, to download and open (e.g. curl -o "
+        "picture.jpg '<url>'); inline: true also returns it as base64. "
+        "refresh: true asks the camera for a new picture first - Blink "
+        "(trigger_camera) and eufy_security (a short livestream) only; it "
+        "wakes battery cameras and can take up to a minute. Devices and "
+        "entities excluded on the Configure page are refused. The picture is "
+        "never logged or mirrored."
+    )
+    parameters = vol.Schema(
+        {
+            vol.Required("entity_id"): str,
+            vol.Optional("refresh", default=False): bool,
+            vol.Optional("inline", default=False): bool,
+        }
+    )
+
+    @override
+    async def _run(
+        self,
+        hass: HomeAssistant,
+        tool_input: llm.ToolInput,
+        llm_context: llm.LLMContext,
+    ) -> JsonObjectType:
+        """Check, fetch (refreshed if asked), shrink and describe."""
+        args = tool_input.tool_args
+        entity_id = args["entity_id"]
+        refresh = args["refresh"]
+        if entity_id.split(".")[0] not in camera_image.DOMAINS:
+            return {"error": f"{entity_id} isn't a camera.* or image.* entity"}
+        if hass.states.get(entity_id) is None:
+            return {"error": f"there is no entity {entity_id}"}
+        if problem := service_call_manager.exclusion_problem(hass, entity_id):
+            return {"error": f"{entity_id}: {problem}"}
+        platform = camera_image.platform_of(hass, entity_id)
+        if refresh and (problem := camera_image.refresh_problem(entity_id, platform)):
+            return {"error": problem}
+        try:
+            raw, refreshed = await camera_image.get_picture(
+                hass, entity_id, refresh=refresh
+            )
+            picture = await hass.async_add_executor_job(camera_image.shrink, raw)
+        except camera_image.CameraImageError as exc:
+            return {"error": f"{entity_id}: {exc}"}
+        return cast(
+            JsonObjectType,
+            camera_image.describe(
+                hass, entity_id, picture, inline=args["inline"], refreshed=refreshed
+            ),
+        )
+
+
 def _esphome_tools(manager: esphome_manager.EsphomeManager) -> list[llm.Tool]:
     return [
         ListEsphomeConfigsTool(manager),
@@ -6512,6 +6576,7 @@ class DevToolsAPI(llm.API):
                 SetNumberValueTool(),
                 SetBooleanValueTool(),
                 ControlEntitiesTool(),
+                GetCameraImageTool(),
                 ListScriptsTool(self.script_manager),
                 GetScriptTool(self.script_manager),
                 WriteScriptTool(self.script_manager),

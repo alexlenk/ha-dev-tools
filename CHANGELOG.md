@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.37.0] - 2026-12-17
+
+### Added
+- **`get_camera_image`: a camera's or image entity's current picture** (issue #200), so an agent can look at what a camera shows.
+  - Works for `camera.*` and `image.*` entities. The picture is downscaled to a JPEG (longest side 1280 px, about 300 KB at most).
+  - It comes with the entity's name, integration, state and, where the integration says, when the picture was taken (`taken_at`, `age_seconds`): Blink's thumbnail timestamp, an image entity's last update, eufy's last event picture. Cloud cameras can hand out a cached thumbnail that is hours old.
+  - Home Assistant's MCP server returns a tool's result as text only, so the picture comes as `image.url`: a link signed for the calling user, valid for 5 minutes, to download and open. `inline: true` also returns it as base64.
+  - `refresh: true` asks the camera for a new picture first. Blink: `blink.trigger_camera`, then waiting for the new thumbnail. eufy_security: a short P2P livestream for one frame. It wakes battery cameras, so it's off by default; other integrations are refused.
+  - Devices and entities excluded on the Configure page are refused. The picture is never logged, written to disk or mirrored.
+
+### Changed
+- The Configure page's exclusion lists now say which tools honour them: `control_entities`, `set_value` and `get_camera_image`.
+
 ## [2.36.1] - 2026-10-31
 
 ### Fixed

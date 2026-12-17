@@ -43,7 +43,7 @@ jobs:
           import homeassistant
 
           components = Path(homeassistant.__file__).parent / "components"
-          for name in ("conversation", "mcp_server", "mqtt"):
+          for name in ("camera", "conversation", "mcp_server", "mqtt"):
               manifest = json.loads((components / name / "manifest.json").read_text())
               print("\n".join(manifest.get("requirements", [])))
           PY

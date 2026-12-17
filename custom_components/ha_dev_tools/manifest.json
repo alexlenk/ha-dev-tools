@@ -1,7 +1,16 @@
 {
   "domain": "ha_dev_tools",
   "name": "Dev Tools MCP",
-  "after_dependencies": ["energy", "hassio", "http", "logbook", "mqtt", "recorder"],
+  "after_dependencies": [
+    "camera",
+    "energy",
+    "hassio",
+    "http",
+    "image",
+    "logbook",
+    "mqtt",
+    "recorder"
+  ],
   "codeowners": ["@alexlenk"],
   "config_flow": true,
   "dependencies": [],
@@ -14,5 +23,5 @@
     "ruamel.yaml>=0.18.0"
   ],
   "single_config_entry": true,
-  "version": "2.36.1"
+  "version": "2.37.0"
 }
