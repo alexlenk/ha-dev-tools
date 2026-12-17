@@ -282,6 +282,31 @@ admin) as every other tool, plus the same `WriteGatedTool` propose/confirm
 gate as `write_automation` - this scoping is in addition to those, not a
 replacement for them.
 
+## Camera pictures
+
+`get_camera_image` (issue #200) returns a `camera.*` or `image.*` entity's
+current picture. It's a read tool, behind the same two `GatedTool` checks
+(arm file + admin), with no confirm step.
+
+- Devices and entities excluded on the Configure page ("Devices/Entities
+  agents may never control") are refused here too, so a camera that must
+  stay private goes on that list.
+- Home Assistant's MCP server returns text only, so the picture is
+  downscaled to a JPEG, held in memory for 5 minutes and served at
+  `/api/dev_tools/camera_image/<random id>`. The path is signed for the
+  calling user with Home Assistant's own `async_sign_path` (as the
+  frontend's camera thumbnails are), so it works without a token for those
+  5 minutes and is refused unsigned or after that. At most 20 pictures are
+  held at once. `inline: true` puts the same JPEG in the answer as base64
+  instead.
+- The picture is never logged, written to disk or pushed to the mirror
+  repo.
+- `refresh: true` asks the camera for a new picture: Blink's
+  `blink.trigger_camera`, or for eufy_security a P2P livestream started and
+  stopped again around one frame. That wakes a battery camera, but changes
+  no configuration or state the camera keeps; other integrations are
+  refused.
+
 ## What this does *not* do
 
 - It does not sandbox this integration's own code. Home Assistant gives

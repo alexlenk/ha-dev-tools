@@ -336,6 +336,7 @@ async def test_dev_tools_real_tools_registered(
         "trigger_automation",
         "delete_package",
         "list_esphome_configs",
+        "get_camera_image",
         "get_esphome_config",
         "write_esphome_config",
         "delete_esphome_config",

@@ -57,3 +57,11 @@ anyio==4.14.2
 # async_subscribe from .client, which imports paho.mqtt.client directly)
 # for list_mqtt_topics.
 paho-mqtt==2.1.0
+
+# Transitive dep of homeassistant.components.camera (its own manifest.json
+# requirement - PyTurboJPEG==1.8.3 at both 2026.10.0 and 2026.10.4) - not
+# installed automatically by pytest-homeassistant-custom-component, same
+# situation as mqtt's above. Needed because camera_image.py (get_camera_image,
+# issue #200) calls homeassistant.components.camera.async_get_image, and
+# the camera component imports turbojpeg at import time.
+PyTurboJPEG==1.8.3
