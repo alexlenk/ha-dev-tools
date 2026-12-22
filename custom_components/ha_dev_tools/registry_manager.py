@@ -6,14 +6,15 @@ disabled for devices; and "Show as" for a switch (a lamp relay as a light,
 ...). The same changes the UI's entity/device settings dialogs make - and
 made the same way: through HA's own `config/entity_registry/update` and
 `config/device_registry/update` WS commands (ws_call.py), so HA's own
-validation and side effects apply unchanged (e.g. an area of its own for
-an entity without a name of its own is refused; enabling an entity
+validation and side effects apply unchanged (e.g. enabling an entity
 schedules its integration's reload). "Show as" runs HA's own `switch_as_x` config flow, which also
 hides the original switch, exactly as the UI's "Show as" does.
 
 Every item of a batch is checked before anything changes (plan_updates):
 an unknown entity/device/room, a taken entity_id, a field that doesn't
-apply, or the same target twice refuses the whole batch. Rooms are matched
+apply, the same target twice, or an area of its own for an entity without
+a name of its own (HA's own rule, issue #209) refuses the whole batch.
+Rooms are matched
 exactly - by area id or by name, ignoring case - never by substring the
 way find_entities searches, so a typo can't land an entity in the wrong
 room; a room that doesn't exist yet is created first with create_helper
@@ -25,6 +26,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, cast
 
+import attr
 from homeassistant.auth.models import User
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant, split_entity_id, valid_entity_id
@@ -235,6 +237,42 @@ def _plan_categories(
         plan.changes["categories"] = changed
 
 
+def _area_without_own_name(
+    area_reg: ar.AreaRegistry, entry: er.RegistryEntry, ws_changes: dict[str, Any]
+) -> str | None:
+    """HA's refusal of an area of its own for an entity without a name of
+    its own, checked before anything is written (issue #209).
+
+    Such an entity is its device's main one - its name is the device's - so
+    HA wants the area on the device. The entity registry refuses a user
+    edit of `area_id` or `name` that would leave it with an area of its own
+    but no name of its own (`_has_own_area_without_own_name`). Left to the
+    write, the batch would stop half-applied there. The name test is HA's
+    own from 2026.11 on: RegistryEntry.entity_name (name, else the
+    integration's unprefixed name, else its original name) of the entry
+    as it would be after this item. HA hands the area to a child device
+    instead only when the same update moves the entity to it, which
+    update_entities never does.
+    """
+    if entry.device_id is None:
+        return None
+    area_id = ws_changes.get("area_id", entry.area_id)
+    name = ws_changes.get("name", entry.name)
+    edits = ("area_id" in ws_changes and area_id != entry.area_id) or (
+        "name" in ws_changes and name != entry.name
+    )
+    if not edits or area_id is None or attr.evolve(entry, name=name).entity_name:
+        return None
+    room = _room_name(area_reg, area_id)
+    return (
+        "Home Assistant doesn't allow an area of its own for an entity "
+        "without a name of its own (it's named after its device, the "
+        f"device's main entity) - set area '{room}' on its device instead "
+        f"(an item with device_id '{entry.device_id}'), or give the entity "
+        "a name of its own in the same item"
+    )
+
+
 def plan_updates(
     hass: HomeAssistant, items: list[dict[str, Any]]
 ) -> list[PlannedUpdate]:
@@ -276,6 +314,7 @@ def plan_updates(
             continue
 
         plan = PlannedUpdate(kind=kind, target=target)
+        entity_entry: er.RegistryEntry | None = None
         if kind == "entity":
             entry = entity_reg.async_get(target)
             if entry is None:
@@ -284,6 +323,7 @@ def plan_updates(
                     "a unique_id, e.g. YAML-defined, can't be changed here)"
                 )
                 continue
+            entity_entry = entry
             current: dict[str, Any] = {
                 "new_entity_id": entry.entity_id,
                 "name": entry.name,
@@ -389,6 +429,14 @@ def plan_updates(
             if current.get(key) != value:
                 plan.changes[key] = {"from": current.get(key), "to": value}
 
+        if len(problems) > before:
+            continue
+        if entity_entry is not None and (
+            problem := _area_without_own_name(area_reg, entity_entry, plan.ws_changes)
+        ):
+            problems.append(f"{where}: {problem}")
+            continue
+
         plans.append(plan)
 
     if problems:
@@ -438,9 +486,10 @@ async def apply_updates(
     """Apply validated items in order; one result per item.
 
     plan_updates already checked everything it can, so a failure here is
-    HA refusing something at write time (e.g. an area of its own for an
-    entity without a name of its own). That item reports the error and the rest aren't
-    attempted - each is marked, so a partly applied batch is never silent.
+    HA refusing something at write time that it doesn't check up front
+    (e.g. a rule a newer HA added). That item reports the error and the
+    rest aren't attempted - each is marked, so a partly applied batch is
+    never silent.
     """
     results: list[dict[str, Any]] = []
     for index, plan in enumerate(plans):

@@ -289,6 +289,86 @@ async def test_apply_stops_at_a_refused_item_and_marks_the_rest(
     assert entity_reg.async_get(setup["phone_2"]).name is None
 
 
+# --- an area for an entity without a name of its own (issue #209) ------------
+
+
+def test_area_for_an_entity_without_own_name_is_refused_up_front(
+    hass: HomeAssistant, setup
+):
+    """The relay is its device's main entity (no name of its own): HA
+    refuses it an area of its own at write time, so the batch is refused
+    before anything is written - the phone's rename included."""
+    with pytest.raises(RegistryUpdateError) as exc_info:
+        plan_updates(
+            hass,
+            [
+                {"entity_id": setup["phone"], "name": "First"},
+                {"entity_id": setup["relay"], "area": "Garage"},
+            ],
+        )
+    message = str(exc_info.value)
+    assert "Nothing was changed" in message
+    assert f"item 2 ({setup['relay']})" in message
+    assert "without a name of its own" in message
+    assert setup["device"].id in message
+    assert er.async_get(hass).async_get(setup["phone"]).name is None
+
+
+def test_the_refusal_matches_home_assistant(hass: HomeAssistant, setup):
+    """What plan_updates refuses, HA's registry refuses too - if HA's rule
+    changes, this fails rather than the check silently drifting."""
+    with pytest.raises(ValueError, match="cannot have an area of its own"):
+        er.async_get(hass).async_update_entity(setup["relay"], area_id=setup["garage"])
+
+
+async def test_area_with_a_name_of_its_own_in_the_same_item_applies(
+    hass: HomeAssistant, setup, admin_user
+):
+    plans = plan_updates(
+        hass, [{"entity_id": setup["relay"], "name": "Lamp", "area": "Garage"}]
+    )
+    results = await apply_updates(hass, admin_user, plans)
+
+    assert "error" not in results[0]
+    entry = er.async_get(hass).async_get(setup["relay"])
+    assert (entry.name, entry.area_id) == ("Lamp", setup["garage"])
+
+
+def test_area_for_an_entity_with_its_own_name_is_planned(hass: HomeAssistant, setup):
+    er.async_get(hass).async_update_entity(setup["relay"], name="Lamp")
+
+    plans = plan_updates(hass, [{"entity_id": setup["relay"], "area": "Garage"}])
+
+    assert plans[0].ws_changes == {"area_id": setup["garage"]}
+
+
+def test_clearing_the_name_of_an_entity_with_its_own_area_is_refused(
+    hass: HomeAssistant, setup
+):
+    er.async_get(hass).async_update_entity(
+        setup["relay"], name="Lamp", area_id=setup["garage"]
+    )
+
+    with pytest.raises(RegistryUpdateError, match="without a name of its own"):
+        plan_updates(hass, [{"entity_id": setup["relay"], "name": None}])
+
+
+def test_clearing_the_area_of_an_entity_without_own_name_is_planned(
+    hass: HomeAssistant, setup
+):
+    plans = plan_updates(
+        hass, [{"entity_id": setup["relay"], "area": None, "icon": "mdi:lamp"}]
+    )
+
+    assert plans[0].ws_changes == {"area_id": None, "icon": "mdi:lamp"}
+
+
+def test_an_entity_without_a_device_can_have_an_area(hass: HomeAssistant, setup):
+    plans = plan_updates(hass, [{"entity_id": setup["phone"], "area": "Garage"}])
+
+    assert plans[0].ws_changes == {"area_id": setup["garage"]}
+
+
 # --- labels and categories (issue #128) --------------------------------------
 
 
