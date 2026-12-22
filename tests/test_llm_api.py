@@ -904,6 +904,19 @@ async def test_list_addons_tool_surfaces_not_available(hass: HomeAssistant):
 
 
 @pytest.mark.asyncio
+async def test_list_addons_tool_surfaces_not_ready(hass: HomeAssistant, monkeypatch):
+    """HA OS with hassio still starting: a 'try again' error, not 'not HA OS' (#206)."""
+    monkeypatch.setenv("SUPERVISOR", "172.30.32.2")
+
+    result = await ListAddonsTool()._run(
+        hass, llm.ToolInput(tool_name="list_addons", tool_args={}), _llm_context()
+    )
+
+    assert result["error_type"] == "SupervisorNotReadyError"
+    assert "try again" in result["error"].lower()
+
+
+@pytest.mark.asyncio
 async def test_list_addons_tool_calls_manager(hass: HomeAssistant):
     with patch(
         "custom_components.ha_dev_tools.llm_api.supervisor_manager.list_addons",
