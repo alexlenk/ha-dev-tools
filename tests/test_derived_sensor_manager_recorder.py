@@ -1,7 +1,7 @@
 """Tests for the one derived-sensor domain that depends on recorder: filter.
 
 Split into its own module for the same reason test_history_manager.py is:
-`recorder_mock` (via pytest-homeassistant-custom-component's own
+`recorder_mock` (via pytest-homeassistant's own
 `recorder_db_url` fixture) must run *before* `hass` is instantiated, and
 conftest.py's `auto_enable_custom_integrations` autouse fixture depends on
 `hass`, so it has to be shadowed here to preserve that ordering.

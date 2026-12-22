@@ -49,7 +49,7 @@ problem this project would be duplicating:
 The one place real automated testing already exists is AppDaemon/pyscript
 apps, because they're plain Python and get plain `pytest` - at the cost of
 leaving YAML automations behind entirely. This project's own test suite
-(`tests/conftest.py`, `pytest-homeassistant-custom-component`) proves the
+(`tests/conftest.py`, Home Assistant's `pytest-homeassistant`) proves the
 underlying technique - an isolated, throwaway HA core with mocked services
 - works for exactly this kind of verification. It's just currently scoped
 to testing `ha_dev_tools`' own Python, never a user's automation YAML.
@@ -98,7 +98,7 @@ reasons specific to this integration's constraints:
 - You cannot run a second `HomeAssistant()` core on the same instance's
   event loop; genuine isolation needs its own process, which is a real
   architectural piece, not glue code.
-- `pytest-homeassistant-custom-component` is dev-only weight (full HA core
+- `pytest-homeassistant` is dev-only weight (full HA core
   a second time, plus `hypothesis`/`aioresponses`/`freezegun`) that doesn't
   belong as a runtime dependency on hardware this integration otherwise
   keeps deliberately light (RPi/NUC-class installs).
@@ -280,7 +280,7 @@ forward - a much larger new surface than an outbound-only credential.
 - [Automations: Testing Framework - Feature Requests](https://community.home-assistant.io/t/automations-testing-framework/688889)
 - [Virtual Test Devices - clone real devices for safe automation testing](https://community.home-assistant.io/t/virtual-test-devices-clone-real-devices-for-safe-automation-testing/1019587)
 - ["Test trigger" option to test complex automations - Discussion #3870](https://github.com/orgs/home-assistant/discussions/3870)
-- [pytest-homeassistant-custom-component](https://github.com/MatthewFlamm/pytest-homeassistant-custom-component)
+- [pytest-homeassistant](https://github.com/home-assistant/core/tree/dev/packages/pytest-homeassistant)
 - [AppDaemon, next level home automation](https://medium.com/@marcelblijleven/appdaemon-part-1-e63d1bffe7ca)
 - [Version control HA config with GitHub, not snapshots](https://botmonster.com/smart-home/how-to-back-up-home-assistant-config-to-github-automatically/)
 - [frenck/home-assistant-config - GitHub Actions workflow](https://github.com/frenck/home-assistant-config/blob/master/.github/workflows/home-assistant.yml)

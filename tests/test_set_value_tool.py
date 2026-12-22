@@ -2,7 +2,7 @@
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import llm
-from pytest_homeassistant_custom_component.common import MockUser
+from pytest_homeassistant.common import MockUser
 
 from custom_components.ha_dev_tools.llm_api import SetValueTool
 from tests.test_llm_api import _arm, _llm_context, _write_automation_manager

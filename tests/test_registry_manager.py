@@ -9,7 +9,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser
+from pytest_homeassistant.common import MockConfigEntry, MockUser
 
 from custom_components.ha_dev_tools import registry_manager
 from custom_components.ha_dev_tools.registry_manager import (
@@ -250,29 +250,38 @@ def test_snapshot_of_entities_and_devices(hass: HomeAssistant, setup):
 
 @pytest.mark.asyncio
 async def test_apply_stops_at_a_refused_item_and_marks_the_rest(
-    hass: HomeAssistant, setup, admin_user
+    hass: HomeAssistant, setup, admin_user, monkeypatch
 ):
-    """HA refuses enabling an entity of a disabled device - only at write
-    time, so plan_updates can't catch it."""
+    """HA refusing an item at write time - something plan_updates can't
+    catch - stops the batch there and marks the rest.
+
+    The refusal is injected: which writes HA refuses changes between
+    releases (it dropped "Device is disabled" in 2026.11), and what's
+    tested here is our stop-and-mark logic, not HA's rules. The other
+    items go through HA's real WS command.
+    """
+    real_call = registry_manager.call_ws_command
+
+    async def refuse_relay(hass, user, command, **kwargs):
+        if kwargs.get("entity_id") == setup["relay"]:
+            raise ValueError("HA refused this")
+        return await real_call(hass, user, command, **kwargs)
+
+    monkeypatch.setattr(registry_manager, "call_ws_command", refuse_relay)
     entity_reg = er.async_get(hass)
-    entity_reg.async_update_entity(
-        setup["relay"], disabled_by=er.RegistryEntryDisabler.USER
-    )
-    dr.async_get(hass).async_update_device(
-        setup["device"].id, disabled_by=dr.DeviceEntryDisabler.USER
-    )
     plans = plan_updates(
         hass,
         [
             {"entity_id": setup["phone"], "name": "First"},
-            {"entity_id": setup["relay"], "disabled": False},
+            {"entity_id": setup["relay"], "name": "Refused"},
             {"entity_id": setup["phone_2"], "name": "Never"},
         ],
     )
     results = await apply_updates(hass, admin_user, plans)
 
     assert results[0]["changed"] == {"name": {"from": None, "to": "First"}}
-    assert "Device is disabled" in results[1]["error"]
+    assert entity_reg.async_get(setup["phone"]).name == "First"
+    assert results[1] == {"entity_id": setup["relay"], "error": "HA refused this"}
     assert results[2] == {
         "entity_id": setup["phone_2"],
         "not_applied": "an earlier item failed",

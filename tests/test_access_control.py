@@ -15,7 +15,7 @@ import homeassistant.util.dt as dt_util
 import pytest
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.helpers import llm
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     MockConfigEntry,
     MockUser,
     async_fire_time_changed,
@@ -59,7 +59,7 @@ def _llm_context(user_id: str | None) -> llm.LLMContext:
 @pytest.fixture(autouse=True)
 def _clean_arm_file(hass: HomeAssistant):
     """hass.config.config_dir is a shared, non-per-test-isolated directory
-    (pytest_homeassistant_custom_component's default fixture reuses one
+    (pytest_homeassistant's default fixture reuses one
     physical testing_config dir across tests/runs) - without this, an arm
     file written by one test leaks into whichever test runs next."""
     path = access_control._arm_file_path(hass)

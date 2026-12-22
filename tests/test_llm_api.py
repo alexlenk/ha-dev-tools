@@ -44,7 +44,7 @@ from homeassistant.core import Context, HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import llm
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockUser
+from pytest_homeassistant.common import MockUser
 
 from custom_components.ha_dev_tools import (
     access_control,
@@ -3679,7 +3679,7 @@ async def test_write_dashboard_tool_mirrors_when_enabled(
         ]
     )
 
-    # pytest_homeassistant_custom_component's `hass` fixture always wraps
+    # pytest_homeassistant's `hass` fixture always wraps
     # Store in mock_storage() (an in-memory dict, never real disk - see its
     # own hass_storage fixture) - so unlike write_dashboard's real target
     # (LovelaceStorage.async_save() -> real file write, confirmed against

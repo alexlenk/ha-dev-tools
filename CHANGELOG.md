@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.37.2] - 2026-12-22
+
+### Changed
+- **Minimum Home Assistant version is now 2026.11.0** (was 2026.10.0). It's the oldest release Home Assistant's own test package exists for, so it's the oldest one this integration can still be tested against (issue #207).
+
+### Fixed
+- **Automation/script validation errors name the offending value again on Home Assistant 2026.12+.** `write_automation` and `write_script` refuse a config HA would reject, with HA's own error. HA 2026.12 started raising all of a config's errors together as a new error type, and that error's plain text is only the first error, without the value. So the tools answered e.g. `not a valid option at 'conditions[0].conditions[0].for'` where 2026.11 said `... Got {'minutes': 10}`. They now use HA's own formatting for it: every error, each with its path and value, the same text HA logs and shows in Repairs. Found by the test migration below.
+- Tests: the test suite now runs on Home Assistant's own `pytest-homeassistant` package, against HA 2026.12.3 (current) and 2026.11.0 (minimum), instead of `pytest-homeassistant-custom-component` (issue #207).
+  - That package stopped at HA 2026.10.4 and was declared broken by its author in November. The nightly "latest HA" run had kept testing 2026.10.4 and stayed green while 2026.11 and 2026.12 shipped, which is how the 2026.12 change behind #206 reached users.
+  - HA 2026.11 stopped refusing to enable an entity of a disabled device. The batch-stop test for `update_entities` relied on that refusal, so it now injects its own.
+  - Typing for SQLAlchemy 2.1 (HA 2026.12) in the statistics code; no behaviour change.
+
 ## [2.37.1] - 2026-12-22
 
 ### Fixed

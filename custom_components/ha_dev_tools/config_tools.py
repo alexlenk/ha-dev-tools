@@ -20,6 +20,7 @@ on save - so such a config is refused instead of written.
 
 from __future__ import annotations
 
+import importlib
 import string
 from typing import Any
 
@@ -36,6 +37,19 @@ from probatio.humanize import humanize_error as probatio_humanize_error
 from voluptuous.humanize import humanize_error
 
 INVALID: tuple[type[Exception], ...] = (voluptuous.Invalid, probatio.Invalid)
+
+# From HA 2026.12 on, automation/script validation collects every error of a
+# config and raises them together as validation_errors.ValidationErrors - a
+# HomeAssistantError, not an Invalid, whose str() is only the first error
+# without the offending value. The module brings HA's own humanizer for it
+# (the text HA logs and puts in repairs). Not there on HA 2026.11.
+_validation_errors: Any
+try:
+    _validation_errors = importlib.import_module(
+        "homeassistant.helpers.validation_errors"
+    )
+except ImportError:  # pragma: no cover - HA 2026.11 (the minimum CI job)
+    _validation_errors = None
 
 # Domains whose "failed to set up" repairs mean a config item HA refused to
 # load - automation/script create them as `validation_failed_<part>` with
@@ -280,6 +294,10 @@ async def validation_error(
     except INVALID as err:
         return humanize_invalid(config, err)
     except HomeAssistantError as err:
+        if _validation_errors is not None and isinstance(
+            err, _validation_errors.ValidationErrors
+        ):
+            return str(_validation_errors.humanize_validation_errors(config, err))
         return str(err)
     return None
 

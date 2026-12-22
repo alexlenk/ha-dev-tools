@@ -18,8 +18,10 @@ that, for free, because it doesn't know or care whether the tools it's
 serving came from Assist or from a custom integration.
 
 Consequence: this integration cannot function on a Home Assistant version
-before `mcp_server` shipped (2026.3+; this project targets 2026.10.0+, the
-first release with `llm.ToolResult` and tool annotations - issue #152). There is no fallback transport for older installs, by
+before `mcp_server` shipped (2026.3+; this project targets 2026.11.0+ - the
+tool API needs 2026.10.0, the first release with `llm.ToolResult` and tool
+annotations (issue #152), and 2026.11.0 is the oldest release it's tested
+against (issue #207)). There is no fallback transport for older installs, by
 design - building one would mean re-implementing exactly the thing
 `mcp_server` already does correctly.
 

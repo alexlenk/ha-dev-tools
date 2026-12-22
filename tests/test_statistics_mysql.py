@@ -24,7 +24,7 @@ from datetime import timedelta
 import pytest
 import sqlalchemy as sa
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.components.recorder.common import (
+from pytest_homeassistant.components.recorder.common import (
     async_wait_recording_done,
 )
 

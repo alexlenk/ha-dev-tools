@@ -60,7 +60,7 @@ logger:
   default: info
 """
 
-    # Use the hass config directory (provided by pytest-homeassistant-custom-component)
+    # Use the hass config directory (provided by pytest-homeassistant)
     config_file = Path(hass.config.config_dir) / "configuration.yaml"
     config_file.write_text(config_content)
 

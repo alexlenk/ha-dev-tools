@@ -1,0 +1,10 @@
+homeassistant:
+  name: Test Home
+  latitude: 32.87336
+  longitude: 117.22743
+  elevation: 430
+  unit_system: metric
+  time_zone: America/Los_Angeles
+
+logger:
+  default: info

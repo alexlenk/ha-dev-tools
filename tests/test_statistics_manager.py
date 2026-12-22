@@ -16,7 +16,7 @@ from homeassistant.components.recorder.statistics import (
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.components.recorder.common import (
+from pytest_homeassistant.components.recorder.common import (
     async_wait_recording_done,
 )
 
@@ -856,7 +856,7 @@ async def _compile_now(hass: HomeAssistant) -> float | None:
     """Run the sensor's 5-minute compile for the period now falls in, as
     the recorder would, and return the newest short-term sum."""
     from homeassistant.components.recorder.db_schema import StatisticsShortTerm
-    from pytest_homeassistant_custom_component.components.recorder.common import (
+    from pytest_homeassistant.components.recorder.common import (
         do_adhoc_statistics,
     )
 

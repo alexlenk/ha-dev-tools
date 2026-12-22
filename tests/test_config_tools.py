@@ -177,7 +177,7 @@ def _entry(
     """A config entry for a made-up domain (a real integration's domain would
     be imported and unloaded at teardown)."""
     from homeassistant.config_entries import ConfigEntryState
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     entry = MockConfigEntry(domain=domain, title=title, **kwargs)
     entry.add_to_hass(hass)

@@ -54,21 +54,23 @@ source .venv/bin/activate
 pip install -r requirements-test.txt
 ```
 
-`requirements-test.txt` pins `pytest-homeassistant-custom-component` to an
-exact version, which transitively pins an exact `homeassistant` version too
-- this isn't a loose floor, it's deliberately reproducible. It targets the
+`requirements-test.txt` pins Home Assistant's own test package,
+`pytest-homeassistant`, to an exact version, which pins the same
+`homeassistant` version too - this isn't a loose floor, it's deliberately
+reproducible. It targets the
 **current** HA release. CI also runs the suite against the **minimum** HA
 version in `hacs.json` (`requirements-test-ha-min.txt`), and a nightly
 workflow (`test-latest-ha.yml`) runs it against the newest HA release, so a
 breaking HA change shows up before users hit it (issue #84).
 
 **When the nightly run goes red** (a new HA release): bump
-`pytest-homeassistant-custom-component` in `requirements-test.txt`, then
-re-verify the `conversation` pins (`gazetteer-matcher`, `hassil`,
-`home-assistant-intents`) against `homeassistant/components/conversation/
-manifest.json` in the newly installed HA - the nightly job prints the
-component requirements it read. **When raising the minimum HA version**,
-update `hacs.json` and `requirements-test-ha-min.txt` together. See the
+`pytest-homeassistant` in `requirements-test.txt`, then re-read the
+component pins below it (conversation, mcp_server, mqtt, camera, hassio)
+from those components' `manifest.json` in the newly installed HA - the
+nightly job prints the component requirements it read. **When raising the
+minimum HA version**, update `hacs.json` and `requirements-test-ha-min.txt`
+together (and the README's Requirements); see CLAUDE.md for how far behind
+the minimum may lag. See the
 comments in the requirements files for why each pin exists, and
 `docs/ARCHITECTURE.md` for what broke the last time a pin was assumed rather
 than checked.
@@ -109,7 +111,7 @@ PYTHONPATH=. pytest tests/property/ -v --hypothesis-show-statistics
 
 There's no `tests/unit/`/`tests/integration/` split - tests live flat in
 `tests/`, one file per module, using real
-[`pytest-homeassistant-custom-component`](https://github.com/MatthewFlamm/pytest-homeassistant-custom-component)
+[`pytest-homeassistant`](https://github.com/home-assistant/core/tree/dev/packages/pytest-homeassistant)
 fixtures (a real `hass` instance, not a mock) rather than hand-rolled
 mocks. Prefer that pattern for new tests: exercise the real Home Assistant
 machinery (real WS command dispatch, real config entry setup) wherever

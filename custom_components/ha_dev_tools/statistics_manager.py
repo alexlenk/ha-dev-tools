@@ -77,7 +77,6 @@ from homeassistant.core import HomeAssistant, valid_entity_id
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 from sqlalchemy import func, select, update
-from sqlalchemy.sql import Select
 
 from .const import DOMAIN
 from .history_manager import RecorderNotAvailableError
@@ -108,7 +107,7 @@ def _period_bounds(
     long-term table, for every statistic or just `statistic_ids`.
 
     Blocking - run on the recorder's executor."""
-    stmt: Select[Any] = (
+    stmt = (
         select(
             StatisticsMeta.statistic_id,
             func.min(Statistics.start_ts),
@@ -121,7 +120,13 @@ def _period_bounds(
     if statistic_ids is not None:
         stmt = stmt.where(StatisticsMeta.statistic_id.in_(statistic_ids))
     with session_scope(hass=hass, read_only=True) as session:
-        return {row[0]: (row[1], row[2], row[3]) for row in session.execute(stmt)}
+        # An inner join grouped by statistic: every group has a row, so
+        # min/max are never NULL. SQLAlchemy 2.1 (HA 2026.12+) types them as
+        # Optional all the same, and statistic_id as a nullable column.
+        return cast(
+            dict[str, tuple[float, float, int]],
+            {row[0]: (row[1], row[2], row[3]) for row in session.execute(stmt)},
+        )
 
 
 def _has_entity(hass: HomeAssistant, statistic_id: str) -> bool | None:

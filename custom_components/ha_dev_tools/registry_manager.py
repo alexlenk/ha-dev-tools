@@ -6,9 +6,9 @@ disabled for devices; and "Show as" for a switch (a lamp relay as a light,
 ...). The same changes the UI's entity/device settings dialogs make - and
 made the same way: through HA's own `config/entity_registry/update` and
 `config/device_registry/update` WS commands (ws_call.py), so HA's own
-validation and side effects apply unchanged (e.g. enabling an entity of a
-disabled device is refused; enabling one schedules its integration's
-reload). "Show as" runs HA's own `switch_as_x` config flow, which also
+validation and side effects apply unchanged (e.g. an area of its own for
+an entity without a name of its own is refused; enabling an entity
+schedules its integration's reload). "Show as" runs HA's own `switch_as_x` config flow, which also
 hides the original switch, exactly as the UI's "Show as" does.
 
 Every item of a batch is checked before anything changes (plan_updates):
@@ -438,8 +438,8 @@ async def apply_updates(
     """Apply validated items in order; one result per item.
 
     plan_updates already checked everything it can, so a failure here is
-    HA refusing something at write time (e.g. enabling an entity of a
-    disabled device). That item reports the error and the rest aren't
+    HA refusing something at write time (e.g. an area of its own for an
+    entity without a name of its own). That item reports the error and the rest aren't
     attempted - each is marked, so a partly applied batch is never silent.
     """
     results: list[dict[str, Any]] = []
