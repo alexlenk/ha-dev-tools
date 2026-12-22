@@ -238,7 +238,7 @@ async def test_set_boolean_value_raises_for_missing_entity(hass: HomeAssistant):
 
 
 def _options(hass: HomeAssistant, **options):
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     from custom_components.ha_dev_tools.const import DOMAIN
 
@@ -251,7 +251,7 @@ def _registered(hass: HomeAssistant, domain: str, object_id: str, *, area=None):
     """A registry entity on a device of its own; (entity_id, device)."""
     from homeassistant.helpers import device_registry as dr
     from homeassistant.helpers import entity_registry as er
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     source = MockConfigEntry(domain="demo")
     source.add_to_hass(hass)

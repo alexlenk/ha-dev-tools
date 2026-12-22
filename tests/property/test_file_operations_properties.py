@@ -25,7 +25,7 @@ sys.path.insert(
 # file's own imports below - without this, replacing sys.modules['homeassistant']
 # etc. leaks into every test file collected afterward in the same pytest
 # process (breaks anything needing the real homeassistant package, e.g.
-# tests/test_llm_api.py's pytest-homeassistant-custom-component fixtures).
+# tests/test_llm_api.py's pytest-homeassistant fixtures).
 _ORIGINAL_HA_MODULES = {
     key: sys.modules.get(key)
     for key in [

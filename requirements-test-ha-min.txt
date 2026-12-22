@@ -1,25 +1,22 @@
 # Test dependencies against the MINIMUM Home Assistant version this
 # integration supports - keep in sync with hacs.json's "homeassistant".
-# The code has version-dependent branches (e.g. derived_sensor_manager's
-# serializer, which changed with HA 2026.9's move to probatio), so the
-# minimum needs its own CI run, not just the current release (issue #84).
+# The code has version-dependent branches (e.g. supervisor_manager's add-on
+# log path, which changed with HA 2026.12), so the minimum needs its own CI
+# run, not just the current release (issue #84). See requirements-test.txt
+# for what each line is for.
 -r requirements-test-common.txt
 
-# conversation/manifest.json's requirements at homeassistant==2026.10.0 -
-# see requirements-test.txt for why these are needed at all.
+# 2026.11.0: the first release Home Assistant's own pytest-homeassistant
+# package exists for (issue #207).
+pytest-homeassistant[bluetooth]==2026.11.0
+
+# The manifests' requirements at homeassistant 2026.11.0.
 gazetteer-matcher==1.1.0
 hassil==3.12.1
-home-assistant-intents==2026.10.6
-
-# habluetooth comes in transitively (homeassistant -> home-assistant-bluetooth,
-# which only asks for habluetooth>=4.0), so without a pin pip takes the
-# newest. 10.0.0 (2026-12-20) removed habluetooth.util.recover_adapter,
-# which pytest-homeassistant-custom-component's test fixture patches - every
-# test then errored at setup. Pinned to HA's own pin (package_constraints.txt
-# and bluetooth/manifest.json: habluetooth==7.1.2 at both 2026.10.0 and
-# 2026.10.4) - re-read it whenever the HA pin below changes.
-habluetooth==7.1.2
-
-# Pins homeassistant==2026.10.0 transitively - the first release with
-# llm.ToolResult and llm.ToolAnnotations (issue #152).
-pytest-homeassistant-custom-component==0.13.371
+home-assistant-intents==2026.10.27
+mcp==2.3.0
+aiohttp_sse==2.2.0
+anyio==4.15.1
+paho-mqtt==2.1.0
+PyTurboJPEG==1.8.3
+aiohasupervisor==0.8.1

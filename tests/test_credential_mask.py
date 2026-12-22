@@ -3,7 +3,7 @@
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import llm
-from pytest_homeassistant_custom_component.common import MockUser
+from pytest_homeassistant.common import MockUser
 
 from custom_components.ha_dev_tools import mirror_secrets
 from custom_components.ha_dev_tools.llm_api import (

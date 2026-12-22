@@ -44,7 +44,7 @@ a live instance.
 
 ## Quick start
 
-Needs Home Assistant **2026.10.0+** (see [Requirements](#requirements) below
+Needs Home Assistant **2026.11.0+** (see [Requirements](#requirements) below
 for the full list, including client-specific versions).
 
 1. Install via HACS or manually - see [Installation](#installation) below.
@@ -125,10 +125,12 @@ account, full stop).
 
 ## Requirements
 
-- Home Assistant **2026.10.0 or newer** - the first release whose tool API
-  has `ToolResult` and tool annotations (issue #152; returning plain JSON
-  stops working in 2027.11). The native `mcp_server` integration this
-  depends on shipped earlier; HA itself requires Python 3.14.2+.
+- Home Assistant **2026.11.0 or newer**. The tool API needs 2026.10.0+
+  (`ToolResult` and tool annotations, issue #152; returning plain JSON
+  stops working in 2027.11); 2026.11.0 is the oldest release this
+  integration is tested against (issue #207). The native `mcp_server`
+  integration this depends on shipped earlier; HA itself requires Python
+  3.14.2+.
 - The `mcp_server` integration, configured to expose the `dev_tools` API (see
   Quick start above).
 - If connecting with Claude Code, **Claude Code 2.1 or newer** - it's the

@@ -1,7 +1,8 @@
 """Test configuration for HA Dev Tools.
 
-This conftest.py uses the official pytest-homeassistant-custom-component framework
-to provide proper Home Assistant test fixtures and utilities.
+Home Assistant's fixtures (hass, MockConfigEntry, ...) come from Home
+Assistant's own pytest-homeassistant package, which pytest loads by itself
+(its pytest11 entry point) - no pytest_plugins line needed.
 """
 
 from pathlib import Path
@@ -10,13 +11,9 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 from hypothesis import settings
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.ha_dev_tools.const import DOMAIN
-
-# This fixture is automatically provided by pytest-homeassistant-custom-component
-# It creates a fully functional Home Assistant instance for testing
-pytest_plugins = "pytest_homeassistant_custom_component"
 
 # No per-example deadline for the property tests (issue #160): hypothesis'
 # default 200 ms failed them as "flaky" on a busy machine or CI runner,
@@ -33,7 +30,7 @@ settings.load_profile("ha_dev_tools")
 def verify_cleanup():
     """Override the strict cleanup verification to prevent false positives.
 
-    The default verify_cleanup from pytest-homeassistant-custom-component
+    The default verify_cleanup from pytest-homeassistant
     checks for background threads, but Home Assistant's internal
     _run_safe_shutdown_loop thread doesn't always terminate in time
     during tests, causing spurious failures even though the tests pass.

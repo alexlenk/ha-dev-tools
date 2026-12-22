@@ -40,6 +40,18 @@ Don't default to pooling, though - most work here is one PR per feature/fix;
 pool only when it's genuinely the same unit of work (e.g. explicitly
 requested together, or one doesn't make sense without the other).
 
+## Minimum Home Assistant version
+
+The minimum Home Assistant version (`hacs.json`'s `homeassistant`, the
+README's Requirements, and `requirements-test-ha-min.txt` behind CI's
+`test (minimum HA)` job) only has to stay within about two months of the
+latest official HA release. Anyone further behind on core isn't expected to
+keep updating integrations. So raise it whenever a change needs it -
+a new HA API, a test package that only exists for newer releases, a
+dependency that moved - without asking first; there's no need to keep
+compatibility code for releases below the new minimum. Change all three
+together and note it in the CHANGELOG entry.
+
 ## PR workflow
 
 Always open a PR for work on this repo, and merge it once CI is green -

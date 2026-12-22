@@ -8,8 +8,8 @@ reuse correctly, so a mock would only prove this module calls a mock the
 way it was told to, not that it calls the real thing correctly.
 
 `recorder_mock` is applied via `@pytest.mark.usefixtures(...)`, never as a
-second test-function parameter alongside `hass` - pytest-homeassistant-
-custom-component's own `recorder_db_url` fixture must run *before* `hass`
+second test-function parameter alongside `hass` - pytest-homeassistant's
+own `recorder_db_url` fixture must run *before* `hass`
 is instantiated, and listing `hass` as an explicit parameter puts it ahead
 of `recorder_mock` in fixture resolution order, tripping that fixture's
 own ordering assertion. Same pattern `ha-concierge-mcp`'s working
@@ -22,7 +22,7 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.components.recorder.common import (
+from pytest_homeassistant.components.recorder.common import (
     async_wait_recording_done,
 )
 
@@ -39,7 +39,7 @@ def auto_enable_custom_integrations():
 
     That fixture depends on `hass`, forcing it to instantiate before any
     other fixture gets a chance to run - including `recorder_mock`, whose
-    own setup (via pytest_homeassistant_custom_component's `recorder_db_url`
+    own setup (via pytest_homeassistant's `recorder_db_url`
     fixture) must run *before* `hass` exists, or its own ordering assertion
     fails. None of the tests in this module need custom-component discovery
     (they call history_manager's functions directly rather than going

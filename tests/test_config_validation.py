@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import llm
-from pytest_homeassistant_custom_component.common import MockUser
+from pytest_homeassistant.common import MockUser
 
 from custom_components.ha_dev_tools import config_tools, write_confirmation
 from custom_components.ha_dev_tools.llm_api import (
@@ -36,7 +36,8 @@ del GOOD_CONDITION["for"]
 def _names_the_bad_key(error) -> bool:
     """HA's own text - its wording differs by version (voluptuous' "extra
     keys not allowed" on 2026.8, probatio's "not a valid option" on
-    2026.10), the offending key and value don't."""
+    2026.10/11, HA's own humanizer for the ValidationErrors it raises from
+    2026.12 on), the offending key and value don't."""
     return (
         bool(error)
         # voluptuous: data[...]['for'], probatio: conditions[0].for
@@ -89,6 +90,41 @@ async def test_validation_error_is_has_own_text(hass: HomeAssistant):
         {"use_blueprint": {"path": "nope/missing.yaml", "input": {}}},
     )
     assert blueprint and "missing.yaml" in blueprint
+
+
+async def test_validation_error_lists_every_error_with_its_value(hass: HomeAssistant):
+    """Each error with its path and the offending value - on HA 2026.12+ via
+    HA's own humanizer for the ValidationErrors it raises, whose str() alone
+    is just the first error without its value."""
+    config = _automation(BAD_CONDITION)
+    config["actions"] = [{"delay": "not a time"}]
+
+    error = await config_tools.validation_error(hass, "automation", "excess", config)
+
+    assert _names_the_bad_key(error)
+    assert "actions[0].delay" in error and "'not a time'" in error
+
+
+async def test_validation_error_passes_ha_errors_through(
+    hass: HomeAssistant, monkeypatch
+):
+    """Any other HomeAssistantError from HA's validator (not Invalid, not
+    HA 2026.12's ValidationErrors) comes back as its own text."""
+    from homeassistant.components.automation import config as automation_config
+    from homeassistant.exceptions import HomeAssistantError
+
+    monkeypatch.setattr(
+        automation_config,
+        "async_validate_config_item",
+        AsyncMock(side_effect=HomeAssistantError("blueprint is broken")),
+    )
+
+    assert (
+        await config_tools.validation_error(
+            hass, "automation", "excess", _automation(GOOD_CONDITION)
+        )
+        == "blueprint is broken"
+    )
 
 
 async def _call(hass, tool, user, **args):

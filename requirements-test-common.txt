@@ -3,6 +3,9 @@
 # requirements-test.txt (current HA, the default) or
 # requirements-test-ha-min.txt (the minimum HA in hacs.json), which both
 # include it. CI tests both; see .github/workflows/test.yml (issue #84).
+# Home Assistant itself, its test fixtures and the requirements of the HA
+# components the tests load are per HA version - they live in those two
+# files.
 # Requires Python 3.14+ - HA's own Requires-Python is >=3.14.2 from 2026.3 on.
 
 # Core testing framework
@@ -37,31 +40,3 @@ pyyaml>=6.0.0
 aiofiles>=23.0.0
 aiohttp>=3.8.0
 ruamel.yaml>=0.18.0
-
-# Transitive deps of homeassistant.components.mcp_server (its own
-# manifest.json requirements - identical at 2026.10.0 and 2026.10.4,
-# confirmed by reading both) - not installed automatically by
-# pytest-homeassistant-custom-component. Needed because test_mcp_repair.py
-# adds a real (Mock)ConfigEntry for the mcp_server domain, which HA's own
-# hass fixture then imports and unloads at test teardown like any other
-# loaded component. Move to the per-version files if they ever diverge.
-mcp==1.28.1
-aiohttp_sse==2.2.0
-anyio==4.14.2
-
-# Transitive dep of homeassistant.components.mqtt (its own manifest.json
-# requirement - identical at 2026.10.0 and 2026.10.4) - not installed
-# automatically by pytest-homeassistant-custom-component, same situation
-# as mcp_server's deps above. Needed because mqtt_manager.py imports
-# `homeassistant.components.mqtt` (`__init__.py` re-exports
-# async_subscribe from .client, which imports paho.mqtt.client directly)
-# for list_mqtt_topics.
-paho-mqtt==2.1.0
-
-# Transitive dep of homeassistant.components.camera (its own manifest.json
-# requirement - PyTurboJPEG==1.8.3 at both 2026.10.0 and 2026.10.4) - not
-# installed automatically by pytest-homeassistant-custom-component, same
-# situation as mqtt's above. Needed because camera_image.py (get_camera_image,
-# issue #200) calls homeassistant.components.camera.async_get_image, and
-# the camera component imports turbojpeg at import time.
-PyTurboJPEG==1.8.3

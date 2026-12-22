@@ -9,7 +9,7 @@ from homeassistant.components.recorder.db_schema import StatisticsShortTerm
 from homeassistant.components.recorder.statistics import async_import_statistics
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.components.recorder.common import (
+from pytest_homeassistant.components.recorder.common import (
     async_wait_recording_done,
 )
 
@@ -1044,7 +1044,7 @@ async def test_a_live_meter_goes_on_compiling_and_nothing_outside_moves(
     rows outside the window - hourly and 5-minute - stay exactly as they
     were, and HA's own next compiles continue without a step."""
     from homeassistant.setup import async_setup_component
-    from pytest_homeassistant_custom_component.components.recorder.common import (
+    from pytest_homeassistant.components.recorder.common import (
         do_adhoc_statistics,
     )
 
