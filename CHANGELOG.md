@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - That package stopped at HA 2026.10.4 and was declared broken by its author in November. The nightly "latest HA" run had kept testing 2026.10.4 and stayed green while 2026.11 and 2026.12 shipped, which is how the 2026.12 change behind #206 reached users.
   - HA 2026.11 stopped refusing to enable an entity of a disabled device. The batch-stop test for `update_entities` relied on that refusal, so it now injects its own.
   - Typing for SQLAlchemy 2.1 (HA 2026.12) in the statistics code; no behaviour change.
+  - The MariaDB job needs `sqlalchemy-utils` 0.43.0: 0.42.1 doesn't import with SQLAlchemy 2.1.
 
 ## [2.37.1] - 2026-12-22
 

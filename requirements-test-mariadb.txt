@@ -5,4 +5,7 @@
 # support creates and drops the test database with.
 -r requirements-test.txt
 mysqlclient==2.3.0
-sqlalchemy-utils==0.42.1
+# 0.43.0+: 0.42.x subclasses sqlalchemy's ScalarAttributeImpl, which
+# SQLAlchemy 2.1 (HA 2026.12) no longer has - every MariaDB test errored at
+# setup (issue #207).
+sqlalchemy-utils==0.43.0
