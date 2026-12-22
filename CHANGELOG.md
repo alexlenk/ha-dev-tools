@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.37.1] - 2026-12-22
+
+### Fixed
+- **`list_addons` and `get_addon_logs` work again on Home Assistant 2026.12+** (issue #206). After a restart, both said "Supervisor isn't available - add-ons only exist on Home Assistant OS or Supervised installs", even on HA OS with the Supervisor running.
+  - Cause: they decided "is this HA OS?" by looking for the `hassio` integration's API client in `hass.data`. From HA 2026.12 on, that client is only created the first time something asks for it, for example when the UI opens an add-on log. Until then the key is missing, so the check failed.
+  - They now ask Home Assistant itself whether the `hassio` integration is loaded, on every call.
+  - On HA 2026.12+, add-on logs are read through Home Assistant's typed Supervisor client, which can read them since that release. HA 2026.10 and 2026.11 keep using the old route.
+  - If HA runs under the Supervisor but `hassio` hasn't finished starting, the tools now say so and ask to try again in a minute (`SupervisorNotReadyError`), instead of claiming this isn't HA OS.
+- **`get_addon_logs` returns the number of lines asked for.** `lines` was never passed to the Supervisor, which then returns its default of the last 100, so `lines: 500` gave 100 lines. It's now passed on.
+- Tests (CI only, nothing shipped): pinned `habluetooth` to Home Assistant's own pin, 7.1.2. 10.0.0, released on 2026-12-20, removed a function the HA test fixture patches, so every test errored at setup. The nightly latest-HA run now installs the bluetooth integration's own requirements for the same reason.
+
 ## [2.37.0] - 2026-12-17
 
 ### Added

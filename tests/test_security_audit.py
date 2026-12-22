@@ -4,7 +4,7 @@ was found in. Every test here failed on the code before the fix."""
 import time
 from datetime import timedelta
 from pathlib import Path
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from homeassistant.core import HomeAssistant
@@ -294,12 +294,19 @@ def test_mirror_paths_cant_reach_other_api_endpoints():
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("slug", ["core_ssh/../../info", "a/b", "..", "x?y"])
-async def test_an_addon_slug_is_a_slug(hass: HomeAssistant, slug):
+async def test_an_addon_slug_is_a_slug(hass: HomeAssistant, slug, monkeypatch):
+    hass.config.components.add("hassio")  # what HA's is_hassio checks
     hassio = AsyncMock()
     hass.data[supervisor_manager._HASSIO_DATA_KEY] = hassio
+    client = MagicMock()
+    client.addons.addon_logs = AsyncMock()
+    monkeypatch.setattr(
+        supervisor_manager, "get_supervisor_client", lambda hass: client
+    )
     result = await supervisor_manager.get_addon_logs(hass, slug)
     assert "isn't an add-on slug" in result["error"]
     hassio.send_command.assert_not_called()
+    client.addons.addon_logs.assert_not_called()
 
 
 # --- credentials ------------------------------------------------------------------------

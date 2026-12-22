@@ -35,6 +35,9 @@ jobs:
         # The per-version files pin these by hand (read from each HA
         # release's manifest.json); here there's no hand-maintained pin to
         # go stale, so read them straight from the installed HA instead.
+        # bluetooth: pins habluetooth to the version that HA's release
+        # expects - unpinned, pip takes the newest, and habluetooth 10.0.0
+        # broke the test fixture (see requirements-test.txt).
         run: |
           python - <<'PY' > component-requirements.txt
           import json
@@ -43,7 +46,7 @@ jobs:
           import homeassistant
 
           components = Path(homeassistant.__file__).parent / "components"
-          for name in ("camera", "conversation", "mcp_server", "mqtt"):
+          for name in ("bluetooth", "camera", "conversation", "mcp_server", "mqtt"):
               manifest = json.loads((components / name / "manifest.json").read_text())
               print("\n".join(manifest.get("requirements", [])))
           PY
