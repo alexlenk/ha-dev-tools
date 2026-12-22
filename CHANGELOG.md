@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.37.3] - 2026-12-22
+
+### Fixed
+- **`update_entities` refuses an area for an entity without a name of its own up front** (issue #209). Home Assistant doesn't let an entity that is named after its device (its device's main entity) have an area of its own: the area belongs on the device. HA only refused this when the change was written, so a batch stopped part-way there, with the items before it already applied. `update_entities` now refuses the whole batch before changing anything. It names the device to set the area on instead, or suggests giving the entity a name of its own in the same item. The same applies to clearing the name of an entity that has an area of its own. The check is HA's own rule (from 2026.11 on), and a test fails if HA's rule moves away from it. The tool description now states the rule too.
+
 ## [2.37.2] - 2026-12-22
 
 ### Changed
