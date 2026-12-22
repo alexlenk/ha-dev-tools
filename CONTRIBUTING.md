@@ -120,7 +120,7 @@ sandbox (Supervisor, an actual MCP client).
 
 **A recurring gotcha:** the default `hass` fixture reuses one physical
 `testing_config` directory across test runs rather than a fresh
-per-test tmp dir. Any test that writes a real file into
+per-test tmp dir - `tests/testing_config/` in this repo (git-ignored). Any test that writes a real file into
 `hass.config.config_dir` needs its own cleanup (see
 `test_access_control.py`'s `_clean_arm_file` fixture for the pattern) or it
 will leak state into whatever test runs next.

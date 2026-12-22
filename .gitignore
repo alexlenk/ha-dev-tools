@@ -135,3 +135,8 @@ dmypy.json
 # Temporary files
 *.tmp
 tmp/
+
+# Home Assistant's config directory for the tests: pytest-homeassistant
+# creates it under the project's tests/ and the tests write into it
+# (issue #207) - test output, never source.
+tests/testing_config/
